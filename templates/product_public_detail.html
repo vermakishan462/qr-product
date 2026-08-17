@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - {{ shop_settings.shop_name }}{% endblock %}
+
+{% block content %}
+<!-- Shop Branding Frame (Top Banner & Logo) -->
+<div class="relative w-full">
+    <!-- Shop Banner Image or Fallback Gradient -->
+    {% if shop_settings.banner_path %}
+        <div class="w-full h-48 md:h-64 bg-cover bg-center" style="background-image: url('{{ shop_settings.banner_path }}');">
+            <div class="w-full h-full bg-slate-950/20 backdrop-brightness-95"></div>
+        </div>
+    {% else %}
+        <div class="w-full h-48 md:h-64 bg-gradient-to-tr from-primary-600 via-indigo-600 to-indigo-800"></div>
+    {% endif %}
+
+    <!-- Shop Logo Container (Centered overlapping the bottom edge of the banner) -->
+    <div class="absolute left-1/2 transform -translate-x-1/2 -bottom-12">
+        <div class="h-24 w-24 md:h-28 md:w-28 rounded-full bg-white p-1 shadow-lg ring-4 ring-primary-100/55 overflow-hidden flex items-center justify-center">
+            {% if shop_settings.logo_path %}
+                <img src="{{ shop_settings.logo_path }}" alt="Logo" class="h-full w-full object-cover rounded-full">
+            {% else %}
+                <div class="h-full w-full bg-gradient-to-tr from-primary-500 to-indigo-600 flex items-center justify-center text-white font-bold font-outfit text-2xl rounded-full">
+                    {{ shop_settings.shop_name[0] | uppercase }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Shop Name & Tagline Framing -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 text-center">
+    <h1 class="text-3xl font-extrabold font-outfit text-slate-800 tracking-tight">{{ shop_settings.shop_name }}</h1>
+    {% if shop_settings.tagline %}
+        <p class="text-slate-500 text-sm mt-1.5 max-w-md mx-auto font-medium">{{ shop_settings.tagline }}</p>
+    {% endif %}
+</div>
+
+<!-- Main Product Details Area -->
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Success Alert for Copying Link -->
+    <div id="copyToast" class="fixed top-20 right-4 z-50 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center space-x-2">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span>Link copied to clipboard!</span>
+    </div>
+
+    <!-- Product Card Layout -->
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-xl shadow-slate-100/40 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
+        <!-- Product Image (lg:col-span-5) -->
+        <div class="lg:col-span-5 bg-slate-50 flex items-center justify-center p-6 border-b lg:border-b-0 lg:border-r border-slate-100 min-h-[300px] lg:min-h-[450px]">
+            <div class="h-full w-full max-w-[360px] aspect-square rounded-xl overflow-hidden shadow-md bg-white border border-slate-200/50 hover-card group">
+                {% if product.image_path %}
+                    <img src="{{ product.image_path }}" alt="{{ product.name }}" class="h-full w-full object-cover group-hover:scale-105 transition-all duration-500">
+                {% else %}
+                    <div class="h-full w-full flex items-center justify-center bg-slate-50 text-slate-300">
+                        <i class="fa-regular fa-image text-6xl"></i>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Specs and Details (lg:col-span-7) -->
+        <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+            <div class="space-y-6">
+                <!-- Badges / Info Row -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary-50 text-primary-700 font-mono border border-primary-100/40">
+                        <i class="fa-solid fa-barcode mr-1 text-[10px]"></i>{{ product.product_code }}
+                    </span>
+                    {% if product.weight %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200/40">
+                            <i class="fa-solid fa-weight-hanging mr-1.5 text-[10px] text-slate-500"></i>{{ product.weight }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Product Name -->
+                <h2 class="text-3xl font-extrabold font-outfit text-slate-800 tracking-tight leading-tight">{{ product.name }}</h2>
+
+                <!-- Product Description -->
+                <div class="prose prose-slate text-sm text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Description</h3>
+                    {% if product.description %}
+                        <div class="whitespace-pre-line">{{ product.description }}</div>
+                    {% else %}
+                        <p class="italic text-slate-400">No description provided for this product.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- QR Code Section & Sharing Actions -->
+            <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center gap-6">
+                <!-- Dynamic QR Code Rendering -->
+                <div class="h-28 w-28 bg-slate-50 rounded-xl p-1.5 border border-slate-200 flex-shrink-0 flex items-center justify-center shadow-inner relative group">
+                    <img src="/product/{{ product.product_code }}/qr" alt="Product QR Code" class="h-full w-full object-contain">
+                </div>
+
+                <!-- Actions -->
+                <div class="flex-grow space-y-3 w-full text-center sm:text-left">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 font-outfit">Product QR Code</h4>
+                        <p class="text-xs text-slate-400 mt-0.5">Scan this QR code with any smartphone camera to instantly navigate directly to this product detail view.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 justify-center sm:justify-start">
+                        <a href="/product/{{ product.product_code }}/qr" download="{{ product.product_code }}_qr.png" 
+                           class="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-primary-600 hover:bg-primary-500 rounded-lg shadow-sm hover:shadow hover:shadow-primary-100 transition-all">
+                            <i class="fa-solid fa-download mr-1.5"></i>Download QR Code
+                        </a>
+                        <button onclick="copyProductLink()" 
+                                class="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-sm hover:shadow transition-all">
+                            <i class="fa-regular fa-copy mr-1.5 text-slate-500"></i>Copy Product Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Framing Details (Contact / Address Grid) -->
+    <div class="mt-8 bg-slate-50 rounded-2xl border border-slate-200/50 p-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
+        <div class="flex flex-col md:flex-row items-center md:items-start space-y-2 md:space-y-0 md:space-x-3.5">
+            <div class="p-2.5 bg-white rounded-xl text-primary-600 text-sm shadow-sm">
+                <i class="fa-solid fa-phone"></i>
+            </div>
+            <div>
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Call Us</h4>
+                <p class="text-sm font-semibold text-slate-700 mt-0.5">
+                    {{ shop_settings.contact_phone if shop_settings.contact_phone else 'No phone provided' }}
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-center md:items-start space-y-2 md:space-y-0 md:space-x-3.5">
+            <div class="p-2.5 bg-white rounded-xl text-primary-600 text-sm shadow-sm">
+                <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div>
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Email Us</h4>
+                <p class="text-sm font-semibold text-slate-700 mt-0.5 truncate max-w-[200px]" title="{{ shop_settings.contact_email }}">
+                    {{ shop_settings.contact_email if shop_settings.contact_email else 'No email provided' }}
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-center md:items-start space-y-2 md:space-y-0 md:space-x-3.5">
+            <div class="p-2.5 bg-white rounded-xl text-primary-600 text-sm shadow-sm">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Visit Us</h4>
+                <p class="text-xs font-semibold text-slate-700 mt-0.5 whitespace-pre-line">
+                    {{ shop_settings.address if shop_settings.address else 'No address provided' }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyProductLink() {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            const toast = document.getElementById('copyToast');
+            toast.classList.remove('opacity-0', 'translate-y-12', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-12', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2500);
+        }).catch(err => {
+            console.error('Failed to copy text: ', err);
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+
+# Databases
+*.db
+*.sqlite3
+
+# Uploaded assets (optional, since they are local and ephemeral in production)
+static/uploads/*
+!static/uploads/.gitkeep

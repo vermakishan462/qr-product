@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}{{ shop_settings.shop_name }} - Product Catalog{% endblock %}
+
+{% block content %}
+<!-- Shop Framing: Top Banner & Logo -->
+<div class="relative w-full">
+    {% if shop_settings.banner_path %}
+        <div class="w-full h-48 md:h-64 bg-cover bg-center" style="background-image: url('{{ shop_settings.banner_path }}');">
+            <div class="w-full h-full bg-slate-950/20 backdrop-brightness-95"></div>
+        </div>
+    {% else %}
+        <div class="w-full h-48 md:h-64 bg-gradient-to-tr from-primary-600 via-indigo-600 to-indigo-800"></div>
+    {% endif %}
+
+    <div class="absolute left-1/2 transform -translate-x-1/2 -bottom-12">
+        <div class="h-24 w-24 md:h-28 md:w-28 rounded-full bg-white p-1 shadow-lg ring-4 ring-primary-100/55 overflow-hidden flex items-center justify-center">
+            {% if shop_settings.logo_path %}
+                <img src="{{ shop_settings.logo_path }}" alt="Logo" class="h-full w-full object-cover rounded-full">
+            {% else %}
+                <div class="h-full w-full bg-gradient-to-tr from-primary-500 to-indigo-600 flex items-center justify-center text-white font-bold font-outfit text-2xl rounded-full">
+                    {{ shop_settings.shop_name[0] | uppercase }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Shop Info Section -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 text-center">
+    <h1 class="text-3xl font-extrabold font-outfit text-slate-800 tracking-tight">{{ shop_settings.shop_name }}</h1>
+    {% if shop_settings.tagline %}
+        <p class="text-slate-500 text-sm mt-1.5 max-w-md mx-auto font-medium">{{ shop_settings.tagline }}</p>
+    {% endif %}
+</div>
+
+<!-- Catalog Filter and Grid -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+        <div>
+            <h2 class="text-xl font-bold font-outfit text-slate-800 flex items-center">
+                <i class="fa-solid fa-tags text-primary-500 mr-2 text-sm"></i>Our Products
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Explore our list of quality products. Scan the QR code on any item to view its details.</p>
+        </div>
+        
+        <!-- Search Input -->
+        <div class="relative w-full md:w-80">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <input type="text" id="searchBar" onkeyup="filterCatalog()" 
+                class="block w-full pl-10 pr-3 py-2.5 border border-slate-200 bg-slate-50/50 rounded-xl placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-sm" 
+                placeholder="Search products...">
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    {% if products %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="catalogGrid">
+            {% for product in products %}
+                <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm hover-card flex flex-col justify-between h-full product-card">
+                    <div>
+                        <!-- Product Image Box -->
+                        <div class="aspect-square w-full bg-slate-50 relative overflow-hidden group">
+                            <a href="/product/{{ product.product_code }}">
+                                {% if product.image_path %}
+                                    <img src="{{ product.image_path }}" alt="{{ product.name }}" class="h-full w-full object-cover group-hover:scale-105 transition-all duration-500">
+                                {% else %}
+                                    <div class="h-full w-full flex items-center justify-center text-slate-300">
+                                        <i class="fa-regular fa-image text-4xl"></i>
+                                    </div>
+                                {% endif %}
+                            </a>
+                            <!-- Barcode badge on top left of image -->
+                            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-lg border border-slate-100 shadow-sm text-[10px] font-mono font-bold text-slate-700 flex items-center">
+                                <i class="fa-solid fa-hashtag mr-1 text-primary-500"></i>{{ product.product_code }}
+                            </div>
+                        </div>
+
+                        <!-- Product Content Info -->
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="text-base font-bold text-slate-800 font-outfit line-clamp-1 hover:text-primary-600 transition-colors">
+                                    <a href="/product/{{ product.product_code }}" class="product-title">{{ product.name }}</a>
+                                </h3>
+                                {% if product.weight %}
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-600 flex-shrink-0">
+                                        {{ product.weight }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed product-desc">
+                                {{ product.description if product.description else 'No description provided.' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card Action Footer -->
+                    <div class="px-5 pb-5 pt-0 flex items-center justify-between border-t border-slate-50 mt-4 pt-3.5">
+                        <div class="h-8 w-8 rounded-lg bg-slate-50 border border-slate-100 p-0.5 flex items-center justify-center" title="Product QR Code">
+                            <img src="/product/{{ product.product_code }}/qr" alt="QR" class="h-full w-full object-contain">
+                        </div>
+                        <a href="/product/{{ product.product_code }}" class="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-semibold text-primary-600 hover:text-white bg-primary-50 hover:bg-primary-600 rounded-lg transition-all">
+                            View details<i class="fa-solid fa-circle-arrow-right ml-1.5"></i>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty catalog state -->
+        <div class="bg-white rounded-2xl border border-slate-100 py-16 px-4 text-center shadow-sm max-w-md mx-auto">
+            <div class="inline-flex items-center justify-center h-16 w-16 bg-slate-50 rounded-full text-slate-400 mb-4 text-2xl">
+                <i class="fa-solid fa-store-slash"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-700">Catalog is currently empty</h3>
+            <p class="text-xs text-slate-400 mt-1">We haven't added any products to our store catalog yet. Please check back later!</p>
+            {% if is_admin %}
+                <a href="/admin/product/new" class="inline-flex items-center justify-center px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white font-semibold text-xs rounded-xl shadow-sm hover:shadow mt-4 transition-all">
+                    <i class="fa-solid fa-plus mr-1.5"></i>Add Product
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function filterCatalog() {
+        const input = document.getElementById("searchBar");
+        const filter = input.value.toLowerCase();
+        const grid = document.getElementById("catalogGrid");
+        if (!grid) return;
+        
+        const cards = grid.getElementsByClassName("product-card");
+        
+        for (let i = 0; i < cards.length; i++) {
+            const titleEl = cards[i].getElementsByClassName("product-title")[0];
+            const descEl = cards[i].getElementsByClassName("product-desc")[0];
+            
+            const titleText = titleEl ? titleEl.textContent.toLowerCase() : "";
+            const descText = descEl ? descEl.textContent.toLowerCase() : "";
+            
+            if (titleText.indexOf(filter) > -1 || descText.indexOf(filter) > -1) {
+                cards[i].style.display = "";
+            } else {
+                cards[i].style.display = "none";
+            }
+        }
+    }
+</script>
+{% endblock %}

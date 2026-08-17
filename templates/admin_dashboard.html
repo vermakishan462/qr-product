@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - {{ shop_settings.shop_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header banner inside dashboard -->
+    <div class="bg-gradient-to-r from-primary-700 to-indigo-800 rounded-2xl shadow-xl p-6 sm:p-8 mb-8 text-white relative overflow-hidden">
+        <div class="absolute w-64 h-64 bg-white/5 rounded-full blur-2xl -top-12 -left-12"></div>
+        <div class="absolute w-64 h-64 bg-indigo-900/20 rounded-full blur-2xl -bottom-12 -right-12"></div>
+        
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+                <h1 class="text-3xl font-extrabold font-outfit tracking-tight">Admin Dashboard</h1>
+                <p class="mt-2 text-indigo-100/90 text-sm sm:text-base max-w-xl">
+                    Manage your catalog, edit shop framing options, download QR codes, and customize shop branding configurations.
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="/admin/settings" class="inline-flex items-center justify-center px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-sm font-semibold transition-all shadow-sm">
+                    <i class="fa-solid fa-sliders mr-2"></i>Customize Shop
+                </a>
+                <a href="/admin/product/new" class="inline-flex items-center justify-center px-4 py-2.5 bg-white text-primary-700 hover:bg-indigo-50 rounded-xl text-sm font-semibold transition-all shadow-md">
+                    <i class="fa-solid fa-plus mr-2"></i>Add Product
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+            <div class="p-3.5 bg-primary-50 rounded-xl text-primary-600 text-xl">
+                <i class="fa-solid fa-box-archive"></i>
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Products</p>
+                <p class="text-2xl font-bold font-outfit text-slate-800">{{ products | length }}</p>
+            </div>
+        </div>
+        
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+            <div class="p-3.5 bg-indigo-50 rounded-xl text-indigo-600 text-xl">
+                <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">QR Codes Generated</p>
+                <p class="text-2xl font-bold font-outfit text-slate-800">{{ products | length }}</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+            <div class="p-3.5 bg-emerald-50 rounded-xl text-emerald-600 text-xl">
+                <i class="fa-solid fa-globe"></i>
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Public Base URL</p>
+                <p class="text-sm font-bold font-outfit text-slate-700 truncate max-w-[180px]" title="{{ shop_settings.base_url }}">{{ shop_settings.base_url }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product list -->
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-bold font-outfit text-slate-800">Products Catalog</h2>
+                <p class="text-xs text-slate-400 mt-1">List of all items currently published in the catalog database.</p>
+            </div>
+            
+            <div class="relative w-full sm:w-72">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <input type="text" id="searchBar" onkeyup="filterProducts()" 
+                    class="block w-full pl-10 pr-3 py-2 border border-slate-200 bg-slate-50/50 rounded-xl placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-sm" 
+                    placeholder="Search products by name or code...">
+            </div>
+        </div>
+
+        {% if products %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-100 text-left">
+                    <thead class="bg-slate-50/70 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                        <tr>
+                            <th scope="col" class="px-6 py-3">Product Info</th>
+                            <th scope="col" class="px-6 py-3">Product ID</th>
+                            <th scope="col" class="px-6 py-3">Weight</th>
+                            <th scope="col" class="px-6 py-3">QR Link</th>
+                            <th scope="col" class="px-6 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-600" id="productTableBody">
+                        {% for product in products %}
+                            <tr class="hover:bg-slate-50/50 transition-colors product-row">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="h-12 w-12 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0 border border-slate-200/60">
+                                            {% if product.image_path %}
+                                                <img src="{{ product.image_path }}" alt="{{ product.name }}" class="h-full w-full object-cover">
+                                            {% else %}
+                                                <div class="h-full w-full flex items-center justify-center bg-slate-100 text-slate-400">
+                                                    <i class="fa-solid fa-image text-lg"></i>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-slate-800 product-name">{{ product.name }}</div>
+                                            <div class="text-xs text-slate-400 truncate max-w-[200px]">{{ product.description | truncate(60) }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap font-mono text-xs font-semibold text-slate-500 product-code">
+                                    {{ product.product_code }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    {% if product.weight %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
+                                            <i class="fa-solid fa-weight-hanging mr-1 text-[10px] text-slate-500"></i>{{ product.weight }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-slate-400 italic text-xs">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="h-9 w-9 rounded bg-slate-50 border border-slate-100 p-0.5 flex items-center justify-center">
+                                            <img src="/product/{{ product.product_code }}/qr" alt="QR" class="h-full w-full object-contain">
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <a href="/product/{{ product.product_code }}" target="_blank" class="text-xs font-medium text-primary-600 hover:text-primary-700 hover:underline flex items-center">
+                                                View Page<i class="fa-solid fa-up-right-from-square ml-1 text-[9px]"></i>
+                                            </a>
+                                            <a href="/product/{{ product.product_code }}/qr" download="{{ product.product_code }}_qr.png" class="text-xs font-medium text-slate-500 hover:text-slate-700 flex items-center mt-0.5">
+                                                Download QR<i class="fa-solid fa-download ml-1 text-[9px]"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <div class="flex justify-end items-center space-x-2">
+                                        <a href="/admin/product/edit/{{ product.product_code }}" class="inline-flex items-center justify-center h-8 w-8 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700 rounded-lg transition-colors" title="Edit Product">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <a href="/admin/product/delete/{{ product.product_code }}" onclick="return confirm('Are you sure you want to delete this product? All details and product page will be removed permanently.')" class="inline-flex items-center justify-center h-8 w-8 text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-lg transition-colors" title="Delete Product">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-12 text-center">
+                <div class="inline-flex items-center justify-center h-16 w-16 bg-slate-100 rounded-full text-slate-400 mb-4 text-2xl">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-700">No products added yet</h3>
+                <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">Get started by creating your first product to generate a unique public page and dynamic QR code.</p>
+                <a href="/admin/product/new" class="inline-flex items-center justify-center px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white font-semibold text-xs rounded-xl shadow-sm hover:shadow mt-4 transition-all">
+                    <i class="fa-solid fa-plus mr-1.5"></i>Add Product
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function filterProducts() {
+        const input = document.getElementById("searchBar");
+        const filter = input.value.toLowerCase();
+        const rows = document.getElementsByClassName("product-row");
+        
+        for (let i = 0; i < rows.length; i++) {
+            const nameEl = rows[i].getElementsByClassName("product-name")[0];
+            const codeEl = rows[i].getElementsByClassName("product-code")[0];
+            
+            const nameText = nameEl ? nameEl.textContent.toLowerCase() : "";
+            const codeText = codeEl ? codeEl.textContent.toLowerCase() : "";
+            
+            if (nameText.indexOf(filter) > -1 || codeText.indexOf(filter) > -1) {
+                rows[i].style.display = "";
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+    }
+</script>
+{% endblock %}
